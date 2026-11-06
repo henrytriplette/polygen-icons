@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- triplet·design light sheet (tokens.css :root[data-theme='light']). Night values live in values-night. -->
+<resources>
+    <color name="pg_bg">#FFFFFFFF</color>
+    <color name="pg_icon_bg">#FF000000</color>
+</resources>

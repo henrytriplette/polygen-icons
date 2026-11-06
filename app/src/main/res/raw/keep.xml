@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launchers resolve pack icons by name through appfilter.xml; never shrink them away. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/pg_*,@xml/appfilter,@xml/drawable" />

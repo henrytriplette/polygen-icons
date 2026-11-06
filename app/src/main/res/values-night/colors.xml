@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- triplet·design dark sheet (tokens.css default). -->
+<resources>
+    <color name="pg_bg">#FF000000</color>
+</resources>
