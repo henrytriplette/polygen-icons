@@ -1,6 +1,7 @@
 # polygen-icons
 
-Dot-matrix app icons after the **Nothing OS 5.0** lock-screen clock faces, in the
+Dot-matrix app icons in two sets: **Clock**, after the **Nothing OS 5.0** lock-screen clock
+faces, and **Bold**, where the glyph is the whole icon. In the
 [triplet·design / antigrav-style](https://github.com/henrytriplette/antigrav-style) voice:
 black ground, hairlines, one red accent, Doto read-outs. Sibling of `polygen-watch`.
 
@@ -14,6 +15,15 @@ Built for the **Xiaomi 15 Ultra** (HyperOS 3 · Android 16), works on any launch
 
 ## Faces
 
+Eight faces in two sets, the same glyphs across all of them: Clock on the left, Bold on the right.
+
+![Both sets](docs/sheet-sets.png)
+
+Each face takes one of NOS 5.0's eight clock hues (red, orange, amber, lime, green, cyan,
+blue, violet) or mono, on a dark or light ground.
+
+### 01 · Clock
+
 | Face | After | Look |
 | --- | --- | --- |
 | **Matrix** | the classic Nothing dot display | lit cells over a ghost grid, red dot at twelve |
@@ -21,18 +31,45 @@ Built for the **Xiaomi 15 Ultra** (HyperOS 3 · Android 16), works on any launch
 | **Micro** | NOS 5.0 *Micrographics* | hardware dial: 60-tick ring, micro label + index, square cells |
 | **Segment** | segmented analogue faces | twelve arc segments, a run lit from twelve o'clock |
 
-Each face takes one of NOS 5.0's eight clock hues (red, orange, amber, lime, green, cyan,
-blue, violet) or mono, on a dark or light ground.
-
 | Matrix | Gooey |
 | --- | --- |
 | ![Matrix](docs/sheet-matrix.png) | ![Gooey](docs/sheet-gooey.png) |
 | **Micro** | **Segment** |
 | ![Micro](docs/sheet-micro.png) | ![Segment](docs/sheet-segment.png) |
 
-Every face in every hue, dark ground then light:
+Every Clock face in every hue, dark ground then light:
 
-![Hues](docs/sheet-hues.png)
+![Clock hues](docs/sheet-hues.png)
+
+### 02 · Bold
+
+No dial and no marker at twelve. Every glyph is fitted to the same box, so it reads at launcher
+size and fills the icon the way an app icon does.
+
+| Face | Look |
+| --- | --- |
+| **Tile** | a plate of the hue, with the glyph punched out in chunky square cells |
+| **Riso** | a two-colour print: solid glyph, with the hue landing off register behind it |
+| **Neon** | one tube down the middle of every stroke: glow, tube and hot core, nested |
+| **Pop** | a halftone sun in the hue behind a solid glyph with a cut-out keyline |
+
+| Tile | Riso |
+| --- | --- |
+| ![Tile](docs/sheet-tile.png) | ![Riso](docs/sheet-riso.png) |
+| **Neon** | **Pop** |
+| ![Neon](docs/sheet-neon.png) | ![Pop](docs/sheet-pop.png) |
+
+Every Bold face in every hue, dark ground then light:
+
+![Bold hues](docs/sheet-hues-bold.png)
+
+On a home screen, restyled in one tap from 03 · Pinned:
+
+| Tile | Riso |
+| --- | --- |
+| ![Tile on the home screen](docs/screenshots/11-home-tile.png) | ![Riso on the home screen](docs/screenshots/12-home-riso.png) |
+| **Neon** | **Pop** |
+| ![Neon on the home screen](docs/screenshots/13-home-neon.png) | ![Pop on the home screen](docs/screenshots/14-home-pop.png) |
 
 ## The app
 
@@ -41,6 +78,8 @@ Every face in every hue, dark ground then light:
 | ![Pack in Gooey](docs/screenshots/02-pack-gooey.png) | ![Make](docs/screenshots/03-make.png) | ![App picker](docs/screenshots/04-picker.png) |
 | **03 · Pinned** | **04 · Apply** | **Home screen** |
 | ![Pinned](docs/screenshots/06-pinned.png) | ![Apply](docs/screenshots/07-apply.png) | ![Home](docs/screenshots/05-home.png) |
+| **Pack in Tile** | **Pack in Riso** | **Pack in Neon** |
+| ![Pack in Tile](docs/screenshots/08-pack-tile.png) | ![Pack in Riso](docs/screenshots/09-pack-riso.png) | ![Pack in Neon](docs/screenshots/10-pack-neon.png) |
 
 - **01 · Pack**: the 52-glyph library in the current face · hue · ground, with a HyperOS
   (rounded square) or circle preview mask. Tap a glyph to dress an app with it.

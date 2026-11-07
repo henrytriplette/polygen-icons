@@ -5,16 +5,27 @@ import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.sin
 
+/** Faces come in sets of four that share a source. */
+enum class FaceSet(val index: String, val title: String, val caption: String) {
+    CLOCK("01", "Clock", "after the Nothing OS 5.0 lock-screen clocks"),
+    BOLD("02", "Bold", "icon-first · one big glyph, no dial"),
+}
+
 /**
- * The four icon faces, each after a Nothing OS 5.0 lock-screen clock:
- * the dot-matrix display, Gooey's fluid numerals, Micrographics' hardware dial and the
- * segmented analogue ring. Every face puts one accent mark at twelve o'clock.
+ * The icon faces. Set 01 follows the Nothing OS 5.0 lock-screen clocks: the dot-matrix display,
+ * Gooey's fluid numerals, Micrographics' hardware dial and the segmented analogue ring, each with
+ * one accent mark at twelve o'clock. Set 02 drops the dial: the glyph, fitted to one box, is the
+ * whole icon, as a punched tile, a riso print, a neon tube or a pop-art halftone.
  */
-enum class Face(val title: String, val caption: String) {
-    MATRIX("Matrix", "dot-matrix display · lit cells on a ghost grid"),
-    GOOEY("Gooey", "fluid shapes · cells melt into each other"),
-    MICRO("Micro", "micrographics · hardware dial with micro labels"),
-    SEGMENT("Segment", "segmented analogue ring · glyph at the hub"),
+enum class Face(val title: String, val caption: String, val set: FaceSet) {
+    MATRIX("Matrix", "dot-matrix display · lit cells on a ghost grid", FaceSet.CLOCK),
+    GOOEY("Gooey", "fluid shapes · cells melt into each other", FaceSet.CLOCK),
+    MICRO("Micro", "micrographics · hardware dial with micro labels", FaceSet.CLOCK),
+    SEGMENT("Segment", "segmented analogue ring · glyph at the hub", FaceSet.CLOCK),
+    TILE("Tile", "hue plate · the glyph punched out in square cells", FaceSet.BOLD),
+    RISO("Riso", "two-colour print · the hue lands off register", FaceSet.BOLD),
+    NEON("Neon", "one glowing tube down the middle of every stroke", FaceSet.BOLD),
+    POP("Pop", "halftone sun behind a solid, keylined glyph", FaceSet.BOLD),
 }
 
 data class IconSpec(
@@ -44,6 +55,10 @@ object IconComposer {
         Face.GOOEY -> gooey(spec.glyph)
         Face.MICRO -> micro(spec)
         Face.SEGMENT -> segment(spec.glyph)
+        Face.TILE -> tile(spec.glyph)
+        Face.RISO -> riso(spec)
+        Face.NEON -> neon(spec)
+        Face.POP -> pop(spec.glyph)
     }
 
     // --- MATRIX: lit dots over the unlit grid of the display ---------------------------------
@@ -77,21 +92,16 @@ object IconComposer {
         val pitch = 4.2f * glyph.scale
         val r = pitch * 0.55f
         val marks = mutableListOf<Mark>()
-        val neighbours = listOf(1 to 0, 0 to 1, 1 to 1, -1 to 1)
         glyph.cells.forEach { cell ->
             val x = cellX(glyph, cell.col, pitch)
             val y = cellY(glyph, cell.row, pitch)
             marks += Dot(x, y, r, Ink.ACCENT)
-            neighbours.forEach { (dc, dr) ->
+            bridges(glyph, cell).forEach { (dc, dr) ->
                 val diagonal = dc != 0 && dr != 0
-                // A diagonal only bridges a true diagonal stroke; inside a corner it would fill the notch.
-                val corner = diagonal && (glyph.isLit(cell.col + dc, cell.row) || glyph.isLit(cell.col, cell.row + dr))
-                if (glyph.isLit(cell.col + dc, cell.row + dr) && !corner) {
-                    marks += Line(
-                        x, y, cellX(glyph, cell.col + dc, pitch), cellY(glyph, cell.row + dr, pitch),
-                        width = r * if (diagonal) 1.7f else 2f, round = true, ink = Ink.ACCENT,
-                    )
-                }
+                marks += Line(
+                    x, y, cellX(glyph, cell.col + dc, pitch), cellY(glyph, cell.row + dr, pitch),
+                    width = r * if (diagonal) 1.7f else 2f, round = true, ink = Ink.ACCENT,
+                )
             }
         }
         // Accent cells become the one light droplet inside the goo.
@@ -157,7 +167,106 @@ object IconComposer {
         return marks
     }
 
+    // --- set 02 · Bold: the glyph is the icon. One fitted size, no dial, no marker. ---------------
+
+    /** Cell pitch that fits the glyph's lit box into a [box]-unit square, centred. */
+    private fun fit(glyph: Glyph, box: Float): Float {
+        if (glyph.cells.isEmpty()) return 1f
+        val cols = glyph.cells.maxOf { it.col } - glyph.cells.minOf { it.col } + 1
+        val rows = glyph.cells.maxOf { it.row } - glyph.cells.minOf { it.row } + 1
+        return box / maxOf(cols, rows, 7)
+    }
+
+    private fun cells(glyph: Glyph, pitch: Float, size: Float, corner: Float, ink: (Glyph.Cell) -> Ink, dx: Float = 0f, dy: Float = 0f) =
+        glyph.cells.map { Block(cellX(glyph, it.col, pitch) + dx, cellY(glyph, it.row, pitch) + dy, size, size, corner, ink(it)) }
+
+    /** Square cells that overlap a hair, so they print as one shape with no seams. */
+    private fun solid(glyph: Glyph, pitch: Float, ink: (Glyph.Cell) -> Ink, dx: Float = 0f, dy: Float = 0f) =
+        cells(glyph, pitch, pitch * 1.05f, 0f, ink, dx, dy)
+
+    private fun plate(ink: Ink) = Block(C, C, ICON_SIZE, ICON_SIZE, 0f, ink)
+
+    /** TILE: a plate of the hue with the glyph punched out of it in chunky square cells. */
+    private fun tile(glyph: Glyph): List<Mark> {
+        val pitch = fit(glyph, 46f)
+        val marks = mutableListOf<Mark>(plate(Ink.ACCENT))
+        marks += cells(glyph, pitch, pitch * 0.84f, pitch * 0.2f, { if (it.accent) Ink.FG else Ink.BG })
+        return marks
+    }
+
+    /** RISO: two-colour print, the hue plate landing a little off register under the ink. */
+    private fun riso(spec: IconSpec): List<Mark> {
+        val glyph = spec.glyph
+        val pitch = fit(glyph, 44f)
+        val off = pitch * 0.3f
+        val second = if (spec.hue == Hue.MONO) Ink.DIM else Ink.ACCENT
+        val marks = mutableListOf<Mark>()
+        marks += solid(glyph, pitch, { second }, dx = off, dy = off)
+        marks += solid(glyph, pitch, { if (it.accent) second else Ink.FG }, dx = -off * 0.4f, dy = -off * 0.4f)
+        return marks
+    }
+
+    /** NEON: one tube run down the middle of every stroke: glow, tube and hot core, nested. */
+    private fun neon(spec: IconSpec): List<Mark> {
+        val glyph = spec.glyph
+        val pitch = fit(glyph, 44f)
+        // The core is whichever end of the ground is brightest: white on dark, the wall on light.
+        val core = if (spec.ground == Ground.DARK) Ink.FG else Ink.BG
+        val marks = mutableListOf<Mark>()
+        marks += tube(glyph, pitch, pitch * 1.45f, Ink.TINT)
+        marks += tube(glyph, pitch, pitch * 0.74f, Ink.ACCENT)
+        marks += tube(glyph, pitch, pitch * 0.26f, core)
+        glyph.cells.filter { it.accent }.forEach {
+            marks += Dot(cellX(glyph, it.col, pitch), cellY(glyph, it.row, pitch), pitch * 0.34f, core)
+        }
+        return marks
+    }
+
+    /** A stroke of [width] through the cell centres; filled patches of the glyph stay filled. */
+    private fun tube(glyph: Glyph, pitch: Float, width: Float, ink: Ink): List<Mark> {
+        val marks = mutableListOf<Mark>()
+        glyph.cells.forEach { cell ->
+            val x = cellX(glyph, cell.col, pitch)
+            val y = cellY(glyph, cell.row, pitch)
+            marks += Dot(x, y, width / 2f, ink)
+            bridges(glyph, cell).forEach { (dc, dr) ->
+                marks += Line(x, y, cellX(glyph, cell.col + dc, pitch), cellY(glyph, cell.row + dr, pitch), width, round = true, ink = ink)
+            }
+            val square = glyph.isLit(cell.col + 1, cell.row) && glyph.isLit(cell.col, cell.row + 1) && glyph.isLit(cell.col + 1, cell.row + 1)
+            if (square) marks += Block(x + pitch / 2f, y + pitch / 2f, pitch, pitch, 0f, ink)
+        }
+        return marks
+    }
+
+    /** POP: a halftone sun in the hue behind a solid glyph with a cut-out keyline. */
+    private fun pop(glyph: Glyph): List<Mark> {
+        val pitch = fit(glyph, 42f)
+        val marks = mutableListOf<Mark>()
+        val step = 4.4f
+        val rowStep = step * 0.866f
+        for (j in -10..10) for (i in -10..10) {
+            val x = C + i * step + if (j % 2 == 0) 0f else step / 2f
+            val y = C + j * rowStep
+            val r = step * 0.6f * (1f - hypot(x - C, y - C) / 48f).coerceIn(0f, 1f)
+            if (r > 0.5f) marks += Dot(x, y, r, Ink.ACCENT)
+        }
+        marks += cells(glyph, pitch, pitch * 1.7f, pitch * 0.5f, { Ink.BG })
+        marks += solid(glyph, pitch, { Ink.FG })
+        glyph.cells.filter { it.accent }.forEach {
+            marks += Dot(cellX(glyph, it.col, pitch), cellY(glyph, it.row, pitch), pitch * 0.32f, Ink.ACCENT)
+        }
+        return marks
+    }
+
     // --- helpers --------------------------------------------------------------------------------
+
+    /** Neighbours a cell joins up with. A diagonal only joins a true diagonal stroke; inside a corner it would fill the notch. */
+    private fun bridges(glyph: Glyph, cell: Glyph.Cell): List<Pair<Int, Int>> =
+        listOf(1 to 0, 0 to 1, 1 to 1, -1 to 1).filter { (dc, dr) ->
+            val diagonal = dc != 0 && dr != 0
+            val corner = diagonal && (glyph.isLit(cell.col + dc, cell.row) || glyph.isLit(cell.col, cell.row + dr))
+            glyph.isLit(cell.col + dc, cell.row + dr) && !corner
+        }
 
     private fun cellX(glyph: Glyph, col: Int, pitch: Float) = C + (col - glyph.midCol) * pitch
     private fun cellY(glyph: Glyph, row: Int, pitch: Float) = C + (row - glyph.midRow) * pitch

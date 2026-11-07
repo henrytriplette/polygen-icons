@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.sp
 import it.triplette.polygenicons.data.PreviewShape
 import it.triplette.polygenicons.data.Style
 import it.triplette.polygenicons.kit.Face
+import it.triplette.polygenicons.kit.FaceSet
 import it.triplette.polygenicons.kit.Ground
 import it.triplette.polygenicons.kit.Hue
 import it.triplette.polygenicons.kit.IconSpec
@@ -111,15 +112,17 @@ fun DotClock(modifier: Modifier = Modifier, size: TextUnit = 22.sp) {
 @Composable
 fun StyleControls(style: Style, onStyle: (Style) -> Unit, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth()) {
-        Kicker("Face")
-        Spacer(Modifier.height(8.dp))
-        Segmented(
-            Face.entries.map { it to it.title },
-            style.face,
-            { onStyle(style.copy(face = it)) },
-            Modifier.horizontalScroll(rememberScrollState()),
-        )
-        Spacer(Modifier.height(6.dp))
+        FaceSet.entries.forEach { set ->
+            Kicker("${set.index} · ${set.title}")
+            Spacer(Modifier.height(8.dp))
+            Segmented(
+                Face.entries.filter { it.set == set }.map { it to it.title },
+                style.face,
+                { onStyle(style.copy(face = it)) },
+                Modifier.horizontalScroll(rememberScrollState()),
+            )
+            Spacer(Modifier.height(10.dp))
+        }
         Kicker(style.face.caption, size = 9.sp, color = Pg.colors.textGhost)
         Spacer(Modifier.height(16.dp))
         Kicker("Hue")

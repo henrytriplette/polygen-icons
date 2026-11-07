@@ -21,7 +21,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import it.triplette.polygenicons.data.PreviewShape
+import it.triplette.polygenicons.kit.Face
 import it.triplette.polygenicons.kit.Glyphs
+import it.triplette.polygenicons.kit.Hue
 import it.triplette.polygenicons.kit.IconSpec
 import it.triplette.polygenicons.ui.components.Caption
 import it.triplette.polygenicons.ui.components.Panel
@@ -36,9 +38,9 @@ private const val COLUMNS = 4
 @Composable
 fun PackScreen(state: IconsState) {
     val c = Pg.colors
-    SectionHeader("01", "Pack", note = "${Glyphs.all.size} glyphs · 4 faces · 9 hues")
+    SectionHeader("01", "Pack", note = "${Glyphs.all.size} glyphs · ${Face.entries.size} faces · ${Hue.entries.size} hues")
     Spacer(Modifier.height(10.dp))
-    Caption("Icons after the Nothing OS 5.0 clock faces. Pick a look, then tap a glyph to dress an app with it.")
+    Caption("Set 01 follows the Nothing OS 5.0 clock faces, set 02 makes the glyph the whole icon. Pick a look, then tap a glyph to dress an app with it.")
     Spacer(Modifier.height(16.dp))
 
     Panel(Modifier.fillMaxWidth()) {

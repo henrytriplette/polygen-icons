@@ -13,7 +13,8 @@ const val ICON_CENTER = 54f
 const val VISIBLE_INSET = 18f
 const val VISIBLE_SIZE = 72f
 
-enum class Ink { BG, FG, DIM, LINE, GHOST, ACCENT }
+/** [TINT] is the accent sunk into the ground: glows and soft plates. */
+enum class Ink { BG, FG, DIM, LINE, GHOST, ACCENT, TINT }
 
 sealed interface Mark {
     val ink: Ink
@@ -37,7 +38,10 @@ data class Arc(
 ) : Mark
 
 /** Resolved colours for one icon, as ARGB ints. */
-data class IconPalette(val bg: Int, val fg: Int, val dim: Int, val line: Int, val ghost: Int, val accent: Int) {
+data class IconPalette(
+    val bg: Int, val fg: Int, val dim: Int, val line: Int, val ghost: Int, val accent: Int,
+    val tint: Int = mix(accent, bg, 0.28f),
+) {
     fun of(ink: Ink): Int = when (ink) {
         Ink.BG -> bg
         Ink.FG -> fg
@@ -45,7 +49,14 @@ data class IconPalette(val bg: Int, val fg: Int, val dim: Int, val line: Int, va
         Ink.LINE -> line
         Ink.GHOST -> ghost
         Ink.ACCENT -> accent
+        Ink.TINT -> tint
     }
+}
+
+/** [a] over [b] at [amount], opaque. */
+fun mix(a: Int, b: Int, amount: Float): Int {
+    fun ch(shift: Int) = (((a shr shift) and 0xFF) * amount + ((b shr shift) and 0xFF) * (1 - amount)).toInt().coerceIn(0, 255)
+    return (0xFF shl 24) or (ch(16) shl 16) or (ch(8) shl 8) or ch(0)
 }
 
 /** The ground the icon sits on: the triplet·design dark or light sheet. */

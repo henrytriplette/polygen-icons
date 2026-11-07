@@ -5,6 +5,7 @@ import it.triplette.polygenicons.kit.Arc
 import it.triplette.polygenicons.kit.Block
 import it.triplette.polygenicons.kit.Dot
 import it.triplette.polygenicons.kit.Face
+import it.triplette.polygenicons.kit.FaceSet
 import it.triplette.polygenicons.kit.Glyph
 import it.triplette.polygenicons.kit.Glyphs
 import it.triplette.polygenicons.kit.Ground
@@ -70,7 +71,9 @@ fun main(args: Array<String>) {
     Face.entries.forEach { face ->
         write(contactSheet(face, Ground.DARK, Hue.RED), File(docs, "sheet-${face.name.lowercase()}.png"))
     }
-    write(hueSheet(), File(docs, "sheet-hues.png"))
+    write(hueSheet(FaceSet.CLOCK), File(docs, "sheet-hues.png"))
+    write(hueSheet(FaceSet.BOLD), File(docs, "sheet-hues-bold.png"))
+    write(setsSheet(), File(docs, "sheet-sets.png"))
 
     println("pack: ${Glyphs.all.size} glyphs, ${AppMap.entries.sumOf { it.components.size }} components → ${res.path}")
 }
@@ -188,21 +191,45 @@ private fun contactSheet(face: Face, ground: Ground, hue: Hue): BufferedImage {
     return img
 }
 
-private fun hueSheet(): BufferedImage {
+private fun hueSheet(set: FaceSet): BufferedImage {
     val cell = 132
     val pad = 14
-    val img = BufferedImage(Hue.entries.size * cell + pad, Face.entries.size * 2 * cell + pad, BufferedImage.TYPE_INT_ARGB)
+    val faces = Face.entries.filter { it.set == set }
+    val img = BufferedImage(Hue.entries.size * cell + pad, faces.size * 2 * cell + pad, BufferedImage.TYPE_INT_ARGB)
     val g = img.createGraphics()
     g.color = Color(0xFF808080.toInt(), true)
     g.fillRect(0, 0, img.width, img.height)
     var row = 0
     Ground.entries.forEach { ground ->
-        Face.entries.forEach { face ->
+        faces.forEach { face ->
             Hue.entries.forEachIndexed { i, hue ->
                 val icon = renderBadge(IconSpec(Glyphs.CAMERA, face, hue, ground, index = 7), cell - pad)
                 g.drawImage(icon, pad + i * cell, pad + row * cell, null)
             }
             row++
+        }
+    }
+    g.dispose()
+    return img
+}
+
+/** One column per face, both sets side by side, a few glyphs down. */
+private fun setsSheet(): BufferedImage {
+    val cell = 132
+    val pad = 14
+    val gap = 28
+    val glyphs = listOf(Glyphs.CAMERA, Glyphs.PHONE, Glyphs.MESSAGE, Glyphs.CLOCK)
+    val hues = listOf(Hue.RED, Hue.CYAN, Hue.AMBER, Hue.VIOLET)
+    val faces = Face.entries
+    val img = BufferedImage(faces.size * cell + pad + gap, glyphs.size * cell + pad, BufferedImage.TYPE_INT_ARGB)
+    val g = img.createGraphics()
+    g.color = Color(0xFF0C0C0C.toInt(), true)
+    g.fillRect(0, 0, img.width, img.height)
+    faces.forEachIndexed { col, face ->
+        val x = pad + col * cell + if (face.set == FaceSet.BOLD) gap else 0
+        glyphs.forEachIndexed { row, glyph ->
+            val icon = renderBadge(IconSpec(glyph, face, hues[row], Ground.DARK, index = row + 1), cell - pad)
+            g.drawImage(icon, x, pad + row * cell, null)
         }
     }
     g.dispose()
