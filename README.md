@@ -1,7 +1,8 @@
 # polygen-icons
 
-Dot-matrix app icons in two sets: **Clock**, after the **Nothing OS 5.0** lock-screen clock
-faces, and **Bold**, where the glyph is the whole icon. In the
+Dot-matrix app icons in three sets: **Clock**, after the **Nothing OS 5.0** lock-screen clock
+faces, **Bold**, where the glyph is the whole icon, and **Quiet**, a small glyph on a plain
+ground. In the
 [triplet·design / antigrav-style](https://github.com/henrytriplette/antigrav-style) voice:
 black ground, hairlines, one red accent, Doto read-outs. Sibling of `polygen-watch`.
 
@@ -15,9 +16,10 @@ Built for the **Xiaomi 15 Ultra** (HyperOS 3 · Android 16), works on any launch
 
 ## Faces
 
-Eight faces in two sets, the same glyphs across all of them: Clock on the left, Bold on the right.
+Twelve faces in three sets, the same glyphs across all of them: Clock on the left, Bold in the
+middle, Quiet on the right.
 
-![Both sets](docs/sheet-sets.png)
+![All three sets](docs/sheet-sets.png)
 
 Each face takes one of NOS 5.0's eight clock hues (red, orange, amber, lime, green, cyan,
 blue, violet) or mono, on a dark or light ground.
@@ -71,6 +73,36 @@ On a home screen, restyled in one tap from 03 · Pinned:
 | **Neon** | **Pop** |
 | ![Neon on the home screen](docs/screenshots/13-home-neon.png) | ![Pop on the home screen](docs/screenshots/14-home-pop.png) |
 
+### 03 · Quiet
+
+The minimal set. The glyph is smaller than in Bold, the ground is left bare, and the hue is
+used once.
+
+| Face | Look |
+| --- | --- |
+| **Line** | the glyph redrawn as vector line art, with a single mark of the hue |
+| **Dot** | fine dots on a bare ground: Matrix without the grid or the marker |
+| **Tone** | tone on tone: the same line art, heavier and in the hue, on a ground tinted with it |
+| **Flat** | the glyph as one flat shape in the hue |
+
+| Line | Dot |
+| --- | --- |
+| ![Line](docs/sheet-line.png) | ![Dot](docs/sheet-dot.png) |
+| **Tone** | **Flat** |
+| ![Tone](docs/sheet-tone.png) | ![Flat](docs/sheet-flat.png) |
+
+Every Quiet face in every hue, dark ground then light:
+
+![Quiet hues](docs/sheet-hues-quiet.png)
+
+On a home screen:
+
+| Line | Dot |
+| --- | --- |
+| ![Line on the home screen](docs/screenshots/21-home-line.png) | ![Dot on the home screen](docs/screenshots/22-home-dot.png) |
+| **Tone** | **Flat** |
+| ![Tone on the home screen](docs/screenshots/23-home-tone.png) | ![Flat on the home screen](docs/screenshots/24-home-flat.png) |
+
 ## The app
 
 | 01 · Pack | 02 · Make | Choose app |
@@ -80,18 +112,22 @@ On a home screen, restyled in one tap from 03 · Pinned:
 | ![Pinned](docs/screenshots/06-pinned.png) | ![Apply](docs/screenshots/07-apply.png) | ![Home](docs/screenshots/05-home.png) |
 | **Pack in Tile** | **Pack in Riso** | **Pack in Neon** |
 | ![Pack in Tile](docs/screenshots/08-pack-tile.png) | ![Pack in Riso](docs/screenshots/09-pack-riso.png) | ![Pack in Neon](docs/screenshots/10-pack-neon.png) |
+| **Pack in Line** | **Pack in Dot** | **Pack in Tone** |
+| ![Pack in Line](docs/screenshots/18-pack-line.png) | ![Pack in Dot](docs/screenshots/19-pack-dot.png) | ![Pack in Tone](docs/screenshots/20-pack-tone.png) |
 
 - **01 · Pack**: the 52-glyph library in the current face · hue · ground, with a HyperOS
   (rounded square) or circle preview mask. Tap a glyph to dress an app with it.
 - **02 · Make**: pick an app (each one shows the glyph the app map gives it, or its
   initial), compare before → after, change glyph, face, hue, ground and label, then pin.
+  *Dress many apps* does the same for a whole list in one look.
 - **03 · Pinned**: every dressed shortcut, whether it is still on the home screen, and
   *Restyle all* to redraw them in the current look.
 - **04 · Apply**: this phone and its launcher, the HyperOS shortcut permission, the icon pack
   for third-party launchers, and the app theme.
 
 Screenshots are from a Pixel 8 emulator (API 36). Pixel Launcher puts the publishing app's
-icon as a small badge on any pinned shortcut, and the shortcut API can't turn that off.
+icon as a small badge on any pinned shortcut, and the shortcut API can't turn that off; the
+app's icon is a plain hexagon so the badge stays quiet.
 
 ## Two ways onto the home screen
 
@@ -104,6 +140,23 @@ itself after 3 s. Until the permission is granted, 02 · Make leads with **Allow
 which opens the app's HyperOS permission page: *Other permissions → Home screen shortcuts →
 Allow*. After that, pins land without a prompt (checked on a Xiaomi 15 Ultra, HyperOS 3.0).
 
+**Dress many apps (02 · Make)** pins a ticked list in one face · hue · ground. It starts with
+every mapped app that isn't dressed yet; shortcuts already on the home screen keep their glyph
+and label and just redraw.
+
+| Pick | Running | Result |
+| --- | --- | --- |
+| ![Dress many](docs/screenshots/15-bulk.png) | ![Bulk run in progress](docs/screenshots/16-bulk-running.png) | ![Home screen after a bulk run](docs/screenshots/17-bulk-home.png) |
+
+Pins go one at a time, each waiting until the icon has landed. The queue waits if you leave the
+app, because a launcher only accepts pin requests from the foreground. A dismissed prompt or an
+icon that never lands ends the run with the rest still ticked, so *Continue* picks up from there.
+
+Launchers that confirm each pin ask once per app, and the original icons stay where they are. Pixel
+Launcher holds confirmed pins until you return to the home screen and places them with the icon
+from that moment, so go home once before redrawing icons you just pinned. The bulk run has been
+tested on Pixel Launcher only, not yet on HyperOS.
+
 **Icon pack (04 · Apply)** for Nova, Smart Launcher, Lawnchair, Niagara, Kvaesitso, Nothing
 Launcher and anything that reads ADW/Nova packs: 52 icons in Matrix · red · dark, mapped to
 143 app components (HyperOS 3 system apps first), plus `pg_iconback` for unmapped apps and an
@@ -113,11 +166,13 @@ Launcher and anything that reads ADW/Nova packs: 52 icons in Matrix · red · da
 
 | Module | What |
 | --- | --- |
-| `iconkit/` | Pure Kotlin: glyphs (`Glyphs.kt`, `DotFont.kt`), faces (`Faces.kt`), hues/marks (`Marks.kt`), app map (`AppMap.kt`) |
+| `iconkit/` | Pure Kotlin: glyphs (`Glyphs.kt`, `DotFont.kt`), line drawings (`Strokes.kt`), faces (`Faces.kt`), hues/marks (`Marks.kt`), app map (`AppMap.kt`) |
 | `generator/` | Java2D backend: renders pack PNGs, `appfilter.xml`, `drawable.xml`, launcher icon and `docs/` sheets |
 | `app/` | Compose app; `render/IconPainter.kt` is the Canvas backend for the same marks |
 
-Glyphs are ASCII art (`#` lit, `*` accent, `.` off). After editing glyphs or the app map:
+Glyphs are ASCII art (`#` lit, `*` accent, `.` off). Line can't be traced from cells, so each
+glyph and letter also has a vector drawing in `Strokes.kt`, on a 24-unit grid; a new glyph needs
+both. After editing glyphs or the app map:
 
 ```sh
 ./gradlew :generator:run      # regenerate pack resources + contact sheets

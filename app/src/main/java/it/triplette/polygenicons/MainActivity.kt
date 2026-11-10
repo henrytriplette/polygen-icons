@@ -34,7 +34,13 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        state.resumed = true
         // Shortcuts may have been placed, removed or permitted while we were away.
         state.refresh()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        state.resumed = false
     }
 }

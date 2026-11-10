@@ -40,8 +40,13 @@ import it.triplette.polygenicons.ui.theme.Pg
 @Composable
 fun IconsApp(state: IconsState) {
     val c = Pg.colors
-    BackHandler(enabled = state.picking || state.tab != Tab.PACK) {
-        if (state.picking) state.picking = false else state.tab = Tab.PACK
+    BackHandler(enabled = state.picking || state.bulkOpen || state.tab != Tab.PACK) {
+        when {
+            state.picking -> state.picking = false
+            state.bulkRun?.running == true -> state.stopBulk()
+            state.bulkOpen -> state.bulkOpen = false
+            else -> state.tab = Tab.PACK
+        }
     }
     Box(Modifier.fillMaxSize().background(c.bg).dotGrid(c.dot)) {
         Column(Modifier.fillMaxSize()) {
@@ -79,6 +84,7 @@ fun IconsApp(state: IconsState) {
             TabBar(state.tab) { state.tab = it }
         }
         if (state.picking) AppPicker(state)
+        if (state.bulkOpen) BulkSheet(state)
     }
 }
 

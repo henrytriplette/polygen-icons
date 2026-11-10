@@ -9,13 +9,16 @@ import kotlin.math.sin
 enum class FaceSet(val index: String, val title: String, val caption: String) {
     CLOCK("01", "Clock", "after the Nothing OS 5.0 lock-screen clocks"),
     BOLD("02", "Bold", "icon-first · one big glyph, no dial"),
+    QUIET("03", "Quiet", "minimal · a small glyph on a plain ground"),
 }
 
 /**
  * The icon faces. Set 01 follows the Nothing OS 5.0 lock-screen clocks: the dot-matrix display,
  * Gooey's fluid numerals, Micrographics' hardware dial and the segmented analogue ring, each with
  * one accent mark at twelve o'clock. Set 02 drops the dial: the glyph, fitted to one box, is the
- * whole icon, as a punched tile, a riso print, a neon tube or a pop-art halftone.
+ * whole icon, as a punched tile, a riso print, a neon tube or a pop-art halftone. Set 03 takes
+ * everything else away too: a small glyph with air around it, as drawn line art, fine dots, a tonal
+ * plate or one flat shape.
  */
 enum class Face(val title: String, val caption: String, val set: FaceSet) {
     MATRIX("Matrix", "dot-matrix display · lit cells on a ghost grid", FaceSet.CLOCK),
@@ -26,6 +29,10 @@ enum class Face(val title: String, val caption: String, val set: FaceSet) {
     RISO("Riso", "two-colour print · the hue lands off register", FaceSet.BOLD),
     NEON("Neon", "one glowing tube down the middle of every stroke", FaceSet.BOLD),
     POP("Pop", "halftone sun behind a solid, keylined glyph", FaceSet.BOLD),
+    LINE("Line", "drawn line art · a single mark of the hue", FaceSet.QUIET),
+    DOT("Dot", "fine dots on a bare ground · no grid, no marker", FaceSet.QUIET),
+    TONE("Tone", "tone on tone · line art in the hue on a tinted ground", FaceSet.QUIET),
+    FLAT("Flat", "one flat shape in the hue · nothing else", FaceSet.QUIET),
 }
 
 data class IconSpec(
@@ -59,6 +66,10 @@ object IconComposer {
         Face.RISO -> riso(spec)
         Face.NEON -> neon(spec)
         Face.POP -> pop(spec.glyph)
+        Face.LINE -> line(spec.glyph)
+        Face.DOT -> dot(spec.glyph)
+        Face.TONE -> tone(spec.glyph)
+        Face.FLAT -> flat(spec)
     }
 
     // --- MATRIX: lit dots over the unlit grid of the display ---------------------------------
@@ -258,7 +269,69 @@ object IconComposer {
         return marks
     }
 
+    // --- set 03 · Quiet: a small glyph, air around it, and one use of the hue. ---------------------
+
+    /** Smaller than Bold's box, so the ground does half the work. */
+    private const val QUIET_BOX = 34f
+
+    /** Stroke and hue-dot sizes for Line, in units of the vector grid. */
+    private const val LINE_WIDTH = 1.3f
+    private const val LINE_DOT = 1.5f
+    private const val TONE_WIDTH = 2f
+    private const val TONE_DOT = 1.6f
+
+    /** LINE: the glyph redrawn as vector line art, with one dot of the hue. */
+    private fun line(glyph: Glyph): List<Mark> {
+        val scale = QUIET_BOX / Strokes.SPAN
+        if (Strokes.has(glyph)) return Strokes.draw(glyph, scale, LINE_WIDTH, Ink.FG, Ink.ACCENT, LINE_DOT)
+        // Letters have no drawing: run the same stroke through their dot-matrix cells.
+        val pitch = fit(glyph, QUIET_BOX)
+        val width = LINE_WIDTH * scale
+        val marks = mutableListOf<Mark>()
+        marks += tube(glyph, pitch, width, Ink.FG)
+        glyph.cells.filter { lone(glyph, it) }.forEach {
+            marks += Dot(cellX(glyph, it.col, pitch), cellY(glyph, it.row, pitch), width * 0.8f, Ink.FG)
+        }
+        glyph.cells.filter { it.accent }.forEach {
+            marks += Dot(cellX(glyph, it.col, pitch), cellY(glyph, it.row, pitch), LINE_DOT * scale, Ink.ACCENT)
+        }
+        return marks
+    }
+
+    /** DOT: the display with everything unlit taken away. */
+    private fun dot(glyph: Glyph): List<Mark> {
+        val pitch = fit(glyph, QUIET_BOX)
+        return glyph.cells.map {
+            Dot(cellX(glyph, it.col, pitch), cellY(glyph, it.row, pitch), pitch * if (it.accent) 0.42f else 0.33f, if (it.accent) Ink.ACCENT else Ink.FG)
+        }
+    }
+
+    /** TONE: the line art in the hue, heavier, on a ground tinted with the same hue. */
+    private fun tone(glyph: Glyph): List<Mark> {
+        val scale = QUIET_BOX / Strokes.SPAN
+        val marks = mutableListOf<Mark>(plate(Ink.TINT))
+        if (Strokes.has(glyph)) return marks + Strokes.draw(glyph, scale, TONE_WIDTH, Ink.ACCENT, Ink.FG, TONE_DOT)
+        val pitch = fit(glyph, QUIET_BOX)
+        marks += tube(glyph, pitch, TONE_WIDTH * scale, Ink.ACCENT)
+        glyph.cells.filter { it.accent }.forEach {
+            marks += Dot(cellX(glyph, it.col, pitch), cellY(glyph, it.row, pitch), TONE_DOT * scale, Ink.FG)
+        }
+        return marks
+    }
+
+    /** FLAT: the glyph as one crisp shape in the hue. */
+    private fun flat(spec: IconSpec): List<Mark> {
+        val glyph = spec.glyph
+        val pitch = fit(glyph, QUIET_BOX)
+        val second = if (spec.hue == Hue.MONO) Ink.DIM else Ink.FG
+        return solid(glyph, pitch, { if (it.accent) second else Ink.ACCENT })
+    }
+
     // --- helpers --------------------------------------------------------------------------------
+
+    /** True when none of the eight cells around [cell] is lit. */
+    private fun lone(glyph: Glyph, cell: Glyph.Cell): Boolean =
+        (-1..1).none { dr -> (-1..1).any { dc -> (dc != 0 || dr != 0) && glyph.isLit(cell.col + dc, cell.row + dr) } }
 
     /** Neighbours a cell joins up with. A diagonal only joins a true diagonal stroke; inside a corner it would fill the notch. */
     private fun bridges(glyph: Glyph, cell: Glyph.Cell): List<Pair<Int, Int>> =

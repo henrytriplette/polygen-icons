@@ -60,6 +60,8 @@ fun MakeScreen(state: IconsState) {
         if (HyperOs.isXiaomi) "HyperOS's launcher takes no icon packs, so icons go on as shortcuts: pick an app, dress it, pin it next to (or instead of) the original."
         else "Pick an app, dress it, and pin it to the home screen as a shortcut.",
     )
+    Spacer(Modifier.height(12.dp))
+    PillButton("Dress many apps", state::openBulk)
     Spacer(Modifier.height(16.dp))
 
     Panel(Modifier.fillMaxWidth()) {

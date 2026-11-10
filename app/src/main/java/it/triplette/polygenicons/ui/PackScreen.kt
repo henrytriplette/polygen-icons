@@ -40,7 +40,7 @@ fun PackScreen(state: IconsState) {
     val c = Pg.colors
     SectionHeader("01", "Pack", note = "${Glyphs.all.size} glyphs · ${Face.entries.size} faces · ${Hue.entries.size} hues")
     Spacer(Modifier.height(10.dp))
-    Caption("Set 01 follows the Nothing OS 5.0 clock faces, set 02 makes the glyph the whole icon. Pick a look, then tap a glyph to dress an app with it.")
+    Caption("Set 01 follows the Nothing OS 5.0 clock faces, set 02 makes the glyph the whole icon, set 03 keeps it small and plain. Pick a look, then tap a glyph to dress an app with it.")
     Spacer(Modifier.height(16.dp))
 
     Panel(Modifier.fillMaxWidth()) {

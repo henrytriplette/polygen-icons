@@ -59,7 +59,8 @@ fun main(args: Array<String>) {
     write(renderBadge(IconSpec(empty, PACK_FACE, PACK_HUE, PACK_GROUND), PACK_PX), File(drawables, "pg_iconback.png"))
 
     // The app's own launcher icon: adaptive foreground (no ground) over a black background layer.
-    val own = IconSpec(Glyphs.POLYGEN, Face.SEGMENT, Hue.RED, Ground.DARK)
+    // Launchers badge pinned shortcuts with it, so it is a plain icon, not a dial.
+    val own = IconSpec(Glyphs.POLYGEN, Face.LINE, Hue.RED, Ground.DARK)
     write(renderFull(own, LAUNCHER_FG_PX, withGround = false), File(drawables, "ic_launcher_fg.png"))
 
     val appfilter = appfilterXml()
@@ -73,6 +74,7 @@ fun main(args: Array<String>) {
     }
     write(hueSheet(FaceSet.CLOCK), File(docs, "sheet-hues.png"))
     write(hueSheet(FaceSet.BOLD), File(docs, "sheet-hues-bold.png"))
+    write(hueSheet(FaceSet.QUIET), File(docs, "sheet-hues-quiet.png"))
     write(setsSheet(), File(docs, "sheet-sets.png"))
 
     println("pack: ${Glyphs.all.size} glyphs, ${AppMap.entries.sumOf { it.components.size }} components → ${res.path}")
@@ -177,7 +179,7 @@ private fun contactSheet(face: Face, ground: Ground, hue: Hue): BufferedImage {
     val cell = 132
     val pad = 14
     val cols = 10
-    val glyphs = Glyphs.all + listOf(Glyphs.letter('A'), Glyphs.letter('P'), Glyphs.letter('7'))
+    val glyphs = Glyphs.all + "ABGKMRSW".map { Glyphs.letter(it) }
     val rows = (glyphs.size + cols - 1) / cols
     val img = BufferedImage(cols * cell + pad, rows * cell + pad, BufferedImage.TYPE_INT_ARGB)
     val g = img.createGraphics()
@@ -213,7 +215,7 @@ private fun hueSheet(set: FaceSet): BufferedImage {
     return img
 }
 
-/** One column per face, both sets side by side, a few glyphs down. */
+/** One column per face, the sets side by side, a few glyphs down. */
 private fun setsSheet(): BufferedImage {
     val cell = 132
     val pad = 14
@@ -221,12 +223,12 @@ private fun setsSheet(): BufferedImage {
     val glyphs = listOf(Glyphs.CAMERA, Glyphs.PHONE, Glyphs.MESSAGE, Glyphs.CLOCK)
     val hues = listOf(Hue.RED, Hue.CYAN, Hue.AMBER, Hue.VIOLET)
     val faces = Face.entries
-    val img = BufferedImage(faces.size * cell + pad + gap, glyphs.size * cell + pad, BufferedImage.TYPE_INT_ARGB)
+    val img = BufferedImage(faces.size * cell + pad + gap * (FaceSet.entries.size - 1), glyphs.size * cell + pad, BufferedImage.TYPE_INT_ARGB)
     val g = img.createGraphics()
     g.color = Color(0xFF0C0C0C.toInt(), true)
     g.fillRect(0, 0, img.width, img.height)
     faces.forEachIndexed { col, face ->
-        val x = pad + col * cell + if (face.set == FaceSet.BOLD) gap else 0
+        val x = pad + col * cell + gap * face.set.ordinal
         glyphs.forEachIndexed { row, glyph ->
             val icon = renderBadge(IconSpec(glyph, face, hues[row], Ground.DARK, index = row + 1), cell - pad)
             g.drawImage(icon, x, pad + row * cell, null)
