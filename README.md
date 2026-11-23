@@ -95,7 +95,8 @@ Every Quiet face in every hue, dark ground then light:
 
 ![Quiet hues](docs/sheet-hues-quiet.png)
 
-On a home screen:
+On a home screen (Pixel emulator; Line and Tone also checked on a Xiaomi 15 Ultra, where
+*Restyle all* redrew 13 shortcuts in place):
 
 | Line | Dot |
 | --- | --- |
@@ -127,7 +128,9 @@ On a home screen:
 
 Screenshots are from a Pixel 8 emulator (API 36). Pixel Launcher puts the publishing app's
 icon as a small badge on any pinned shortcut, and the shortcut API can't turn that off; the
-app's icon is a plain hexagon so the badge stays quiet.
+app's icon is a plain hexagon so the badge stays quiet. The HyperOS System Launcher adds no
+badge: on a Xiaomi 15 Ultra (HyperOS 3.0) pinned icons show only the icon, clipped to its
+rounded square.
 
 ## Two ways onto the home screen
 
